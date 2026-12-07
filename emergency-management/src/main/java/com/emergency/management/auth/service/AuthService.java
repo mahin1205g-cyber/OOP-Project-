@@ -1,7 +1,7 @@
 /**
  * CLASS: AuthService
  * PURPOSE: Implements citizen-only registration and username/email login using stored account roles.
- * OOP CONCEPTS: Encapsulation keeps policy in a service; constructor injection composes authentication,
+ * OOP CONCEPTS: Encapsulation keeps policy in a service; constructor-based dependency injection supplies authentication,
  * encoding, token, and repository abstractions; AppUser is created through its constructor.
  * INTERACTION: AuthController delegates input here; SecurityConfig supplies BCrypt and AuthenticationManager.
  * WHY IT EXISTS: Public forms cannot create staff/admin accounts or grant the role selected in the browser.

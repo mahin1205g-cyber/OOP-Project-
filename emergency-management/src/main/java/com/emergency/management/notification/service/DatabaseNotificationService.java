@@ -1,8 +1,9 @@
 /**
  * CLASS: DatabaseNotificationService
  * PURPOSE: Implements persistent notifications and protects each user's read/unread inbox.
- * OOP CONCEPTS: Implements NotificationService (runtime polymorphism), encapsulates repository rules,
- * and uses constructor injection to compose repository and authenticated identity services.
+ * OOP CONCEPTS: Implements NotificationService (method overriding and runtime polymorphism), encapsulates repository
+ * rules, and receives collaborators through constructor-based dependency injection.
+ * OOP EXAMPLE: A caller invokes notifyUser() through NotificationService; this implementation handles the call by saving Notification.
  * INTERACTION: Emergency workflows call notify methods; NotificationController serves the current user's inbox.
  * WHY IT EXISTS: SERMS must persist real in-app events without claiming unconfigured external delivery.
  * বাংলা: notification database-এ রাখে এবং authenticated user-এর inbox-ই দেখায়।

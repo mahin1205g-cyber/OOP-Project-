@@ -2,7 +2,7 @@
  * CLASS: StoredRoleJwtAuthenticationConverter
  * PURPOSE: Converts a valid signed JWT into an authentication using the account's current database role.
  * OOP CONCEPTS: Implements Spring's Converter abstraction and overrides convert() (runtime polymorphism);
- * constructor injection composes AccountDetailsService; encapsulation hides authority construction.
+ * constructor-based dependency injection supplies AccountDetailsService; encapsulation hides authority construction.
  * INTERACTION: SecurityConfig installs it in the resource-server chain; each request reloads the subject account.
  * WHY IT EXISTS: Revoked ADMIN privileges and disabled accounts must not retain access through an old JWT role claim.
  * বাংলা: JWT signature ঠিক থাকলেও প্রতিটি request-এ database role যাচাই করে।

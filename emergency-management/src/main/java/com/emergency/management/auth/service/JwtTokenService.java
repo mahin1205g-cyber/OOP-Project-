@@ -1,8 +1,8 @@
 /**
  * CLASS: JwtTokenService
  * PURPOSE: Issues short-lived signed bearer tokens with the account role loaded from persistence.
- * OOP CONCEPTS: Encapsulation keeps token construction in one service; constructor injection composes JwtEncoder
- * and RescueTeamMemberRepository; the persisted membership association derives leader access.
+ * OOP CONCEPTS: Encapsulation keeps token construction in one service; constructor-based dependency injection
+ * supplies JwtEncoder and RescueTeamMemberRepository; the persisted membership association derives leader access.
  * INTERACTION: AuthService calls it only after AuthenticationManager verifies credentials and stored role.
  * WHY IT EXISTS: Subsequent API calls need a verifiable server-signed identity and authority.
  * বাংলা: যাচাইকৃত account-এর database role দিয়ে মেয়াদযুক্ত JWT তৈরি করে।

@@ -109,7 +109,9 @@ function CitizenEmergencyForm({ session, onSubmitted }) {
         setSubmissionKey(nextKey);
         persistSubmissionKey(storageKey, nextKey);
       }
-      setError(workspaceErrorText(requestError, t, "reportFailed"));
+      const fieldMessages = Object.entries(requestError?.fieldErrors || {})
+        .map(([field, message]) => `${field}: ${message}`);
+      setError([workspaceErrorText(requestError, t, "reportFailed"), ...fieldMessages].join(" "));
     } finally {
       submittingRef.current = false;
       setLoading(false);
@@ -190,7 +192,7 @@ function CitizenEmergencyForm({ session, onSubmitted }) {
   }
 
   return (
-    <section className="workspace-panel animate-rise-in">
+    <section className="workspace-panel citizen-emergency-page animate-rise-in">
       <header className="workspace-panel-heading"><span className="auth-eyebrow">SERMS</span><h1>{t("nav.reportEmergency")}</h1></header>
       <form className="workspace-form" onSubmit={handleSubmit}>
         {error && <p className="auth-alert is-error" role="alert"><AlertCircle size={17} />{error}</p>}

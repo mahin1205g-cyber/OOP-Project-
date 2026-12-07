@@ -13,9 +13,11 @@ import AdminAssignments from "./components/workspace/AdminAssignments.jsx";
 import RescueTeamWorklist from "./components/workspace/RescueTeamWorklist.jsx";
 import NotificationsPage from "./components/workspace/NotificationsPage.jsx";
 import RescueTeamManagement from "./components/workspace/RescueTeamManagement.jsx";
+import AdminTeamList from "./components/workspace/AdminTeamList.jsx";
 import ApplicationReview from "./components/workspace/ApplicationReview.jsx";
 import AdminAccountManagement from "./components/workspace/AdminAccountManagement.jsx";
 import TeamLeaderWorkspace from "./components/workspace/TeamLeaderWorkspace.jsx";
+import TeamMemberManagement from "./components/workspace/TeamMemberManagement.jsx";
 import { usePreferences } from "./contexts/PreferencesContext.jsx";
 
 function App() {
@@ -79,11 +81,13 @@ function App() {
           {page === "dashboard" && <Dashboard session={session} />}
           {page === "reportEmergency" && session.user.role === "CITIZEN" && <CitizenEmergencyForm session={session} onSubmitted={() => setReportRefreshKey((value) => value + 1)} />}
           {page === "myReports" && session.user.role === "CITIZEN" && <MyReports session={session} refreshKey={reportRefreshKey} />}
-          {page === "emergencyQueue" && session.user.role === "ADMIN" && <AdminAssignments session={session} />}
+          {page === "emergencyQueue" && session.user.role === "ADMIN" && <AdminAssignments session={session} onManageTeams={() => navigateTo("teamManagement")} />}
           {page === "teamManagement" && session.user.role === "ADMIN" && <RescueTeamManagement session={session} />}
+          {page === "teamList" && session.user.role === "ADMIN" && <AdminTeamList session={session} onManageTeams={() => navigateTo("teamManagement")} />}
           {page === "rescueTeamApplications" && session.user.role === "ADMIN" && <ApplicationReview session={session} />}
           {page === "adminManagement" && session.user.role === "ADMIN" && <AdminAccountManagement session={session} />}
           {page === "teamLeadership" && session.user.role === "RESCUE_TEAM" && session.user.teamLeader && <TeamLeaderWorkspace session={session} />}
+          {page === "memberManagement" && session.user.role === "RESCUE_TEAM" && session.user.teamLeader && <TeamMemberManagement session={session} />}
           {page === "rescueAssignments" && session.user.role === "RESCUE_TEAM" && <RescueTeamWorklist session={session} />}
           {page === "notifications" && <NotificationsPage session={session} />}
           {placeholderPage && (

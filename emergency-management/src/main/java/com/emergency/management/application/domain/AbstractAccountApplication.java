@@ -1,8 +1,9 @@
 /**
  * ABSTRACT CLASS: AbstractAccountApplication
  * PURPOSE: Holds shared, private applicant and review state for account-producing applications.
- * OOP CONCEPTS: Abstraction and inheritance share review lifecycle behavior; encapsulation allows only
- * approve/reject methods to change status; composition associates the reviewer and resulting account.
+ * OOP CONCEPTS: This abstract mapped superclass shares review state through inheritance; encapsulation allows only
+ * approve/reject methods to change status; reviewer and resulting account are entity associations.
+ * OOP EXAMPLE: RescueTeamApplication and TeamJoinApplication inherit approve()/reject() without duplicating rules.
  * INTERACTION: RescueTeamApplication and TeamJoinApplication inherit these fields and methods.
  * WHY IT EXISTS: The three approval workflows need the same audited, one-way review rules.
  * বাংলা: account তৈরি করতে পারে এমন আবেদনগুলোর common তথ্য ও review lifecycle রাখে।

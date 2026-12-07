@@ -1,7 +1,7 @@
 /**
  * CLASS: RescueTeamManagementService
  * PURPOSE: Creates and manages persisted rescue teams, member accounts, activation, and availability.
- * OOP CONCEPTS: Encapsulation centralizes domain policy; constructor injection composes repositories and BCrypt;
+ * OOP CONCEPTS: Encapsulation centralizes domain policy; constructor-based dependency injection supplies repositories and BCrypt;
  * RescueTeam and RescueTeamMember domain methods model state changes; transactions keep capacity rules atomic.
  * INTERACTION: AdminRescueTeamController delegates here; repositories enforce database-backed uniqueness/capacity;
  * EmergencyRepository prevents taking teams offline while they have active assignments.
@@ -157,6 +157,36 @@ public class RescueTeamManagementService {
 
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
+    public RescueTeamManagementResponse removeMember(Long teamId, Long memberId) {
+        AppUser admin = authenticatedUserService.requireCurrentUser();
+        RescueTeam team = requireTeamForUpdate(teamId);
+        RescueTeamMember member = memberRepository.findByIdAndTeam(memberId, team)
+                .orElseThrow(() -> new BusinessRuleException(HttpStatus.NOT_FOUND, "TEAM_MEMBER_NOT_FOUND",
+                        "Team member was not found."));
+        if (!member.isActive()) {
+            throw new BusinessRuleException(HttpStatus.CONFLICT, "TEAM_MEMBER_INACTIVE",
+                    "This member is already inactive.");
+        }
+        if (member.getId().equals(team.getLeaderMemberId())) {
+            throw new BusinessRuleException(HttpStatus.CONFLICT, "TEAM_LEADER_CANNOT_BE_REMOVED",
+                    "Appoint another team leader before removing the current leader.");
+        }
+        if (team.isActive() && memberRepository.countByTeamAndActiveTrue(team) <= 5) {
+            throw new BusinessRuleException(HttpStatus.CONFLICT, "TEAM_REQUIRES_FIVE_MEMBERS",
+                    "An active team must retain at least five active members.");
+        }
+
+        member.deactivate();
+        team.removeMember(member);
+        team.refreshMembershipStatus();
+        teamRepository.save(team);
+        membershipHistoryRepository.save(new TeamMembershipHistory(team, member, admin,
+                MembershipHistoryAction.REMOVED, "Member removed by an administrator."));
+        return toManagementResponse(team);
+    }
+
+    @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public RescueTeamManagementResponse setActivation(Long teamId, TeamActivationRequest request) {
         // Serialize activations before checking overlapping active memberships and the five-to-thirty member limit.
         lockCapacity();
@@ -240,7 +270,7 @@ public class RescueTeamManagementService {
                 .findFirst().orElse(null);
         int activeMemberCount = (int) members.stream().filter(RescueTeamMemberResponse::active).count();
         return new RescueTeamManagementResponse(team.getId(), team.getName(), team.getDistrict(), team.getDescription(),
-                team.isActive(), team.getTeamStatus(), activeMemberCount, 30,
+                team.isActive(), team.isEligible(), team.getTeamStatus(), activeMemberCount, 30,
                 team.getAvailabilityStatus(), team.getLeaderMemberId(), leaderName,
                 activeAssignmentCount(team), members, activeAssignments(team));
     }

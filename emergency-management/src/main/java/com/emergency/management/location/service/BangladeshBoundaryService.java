@@ -1,8 +1,8 @@
 /**
  * CLASS: BangladeshBoundaryService
  * PURPOSE: Validates coordinates against the bundled Natural Earth Bangladesh multipolygon.
- * OOP CONCEPTS: Encapsulation keeps parsed polygon rings private; composition uses Jackson's JSON tree model;
- * the ray-casting method owns the point-in-polygon rule.
+ * OOP CONCEPTS: Encapsulation keeps parsed polygon rings private; constructor-based dependency injection supplies
+ * JsonMapper; the private ray-casting method owns the point-in-polygon rule.
  * INTERACTION: Report submission and NominatimGeocodingService call contains(latitude, longitude).
  * WHY IT EXISTS: Client-supplied coordinates must be checked against a real country boundary on the server.
  * বাংলা: সংরক্ষিত বাংলাদেশের সীমানা দিয়ে latitude ও longitude যাচাই করে।

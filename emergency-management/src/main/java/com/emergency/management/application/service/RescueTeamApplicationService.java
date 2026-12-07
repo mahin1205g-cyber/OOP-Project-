@@ -1,8 +1,8 @@
 /**
  * CLASS: RescueTeamApplicationService
  * PURPOSE: Persists public rescue team proposals and creates a real team with its applicant as leader on approval.
- * OOP CONCEPTS: Encapsulation centralizes review/capacity rules; constructor injection composes persistence,
- * account, notification and membership collaborators; transaction composition makes approval atomic.
+ * OOP CONCEPTS: Encapsulation centralizes review/capacity rules; constructor-based dependency injection supplies
+ * persistence, account, notification and membership collaborators; a transaction makes approval atomic.
  * INTERACTION: Public and Admin controllers call this service; RescueTeam and RescueTeamMember own lifecycle state.
  * WHY IT EXISTS: Teams and rescue accounts must not be created from unreviewed public input.
  * বাংলা: team proposal review করে approve হলে team ও leader account এক transaction-এ তৈরি করে।

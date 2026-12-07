@@ -1,7 +1,7 @@
 /**
  * CLASS: AdminApplicationController
  * PURPOSE: Exposes ADMIN-only review routes for rescue-team proposals.
- * OOP CONCEPTS: Encapsulation separates routing from business rules; constructor injection composes the review service.
+ * OOP CONCEPTS: Encapsulation separates routing from business rules; constructor-based dependency injection supplies the review service.
  * INTERACTION: RescueTeamApplicationService validates state, current admin identity and team capacity.
  * WHY IT EXISTS: Only an authenticated administrator may approve or reject a proposed team.
  * বাংলা: rescue team proposal-এর review endpoint শুধু ADMIN-এর জন্য প্রকাশ করে।

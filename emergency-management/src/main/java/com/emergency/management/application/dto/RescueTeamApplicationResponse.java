@@ -1,7 +1,7 @@
 /**
  * RECORD: RescueTeamApplicationResponse
  * PURPOSE: Exposes safe team proposal details to authorized Admin reviewers.
- * OOP CONCEPTS: Immutable projection composes applicant and proposed team data without credentials.
+ * OOP CONCEPTS: The record provides immutable encapsulation and projects applicant/team fields without credentials.
  * INTERACTION: RescueTeamApplicationService maps each stored application into this response.
  * WHY IT EXISTS: Admins need proposal details to approve a real team and its first leader.
  * বাংলা: credential ছাড়া rescue team প্রস্তাব ও আবেদনকারীর review তথ্য দেখায়।

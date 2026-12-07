@@ -1,8 +1,8 @@
 /**
  * CLASS: SecurityConfig
  * PURPOSE: Configures stateless bearer authentication, BCrypt, role policy, CORS, and JWT verification.
- * OOP CONCEPTS: Abstraction composes AuthenticationProvider and JwtEncoder/Decoder interfaces; dependency
- * injection wires these collaborators; the authority converter maps stored roles to Spring authorities.
+ * OOP CONCEPTS: Abstraction uses Spring Security's provider and JWT contracts; dependency injection wires these
+ * collaborators; StoredRoleJwtAuthenticationConverter implements the conversion contract polymorphically.
  * INTERACTION: AccountDetailsService loads current database accounts for both password login and JWT authorities.
  * WHY IT EXISTS: Frontend role tabs never grant access; server-signed claims protect each API route.
  * বাংলা: BCrypt ও server role দিয়ে API security এবং JWT validation চালু করে।

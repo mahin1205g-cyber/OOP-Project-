@@ -2,7 +2,7 @@
  * CLASS: AccountDetailsService
  * PURPOSE: Loads the persisted account used by Spring Security password authentication.
  * OOP CONCEPTS: Implements UserDetailsService and overrides its method (runtime polymorphism);
- * constructor injection composes the service with UserRepository.
+ * constructor-based dependency injection supplies UserRepository.
  * INTERACTION: DaoAuthenticationProvider asks it for username/email login credentials.
  * WHY IT EXISTS: Authentication must read the actual stored password hash and role.
  * বাংলা: database account দিয়ে Spring Security login যাচাই করে।

@@ -1,7 +1,8 @@
 /**
  * CLASS: AdminEmergencyController
  * PURPOSE: Exposes admin-only review, eligible-team lookup, and assignment management endpoints.
- * OOP CONCEPTS: Encapsulates routing and composes separate review and assignment service abstractions.
+ * OOP CONCEPTS: Encapsulates routing; constructor-based dependency injection supplies separate review and assignment
+ * services so each class has one responsibility.
  * INTERACTION: Service-level role checks repeat the URL policy; assignment actor is read from SecurityContext.
  * WHY IT EXISTS: Hiding assignment controls in React cannot replace backend authorization.
  * বাংলা: admin-only review এবং rescue team assignment API প্রকাশ করে।

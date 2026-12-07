@@ -2,7 +2,7 @@
  * CLASS: NominatimGeocodingService
  * PURPOSE: Calls the configurable Nominatim provider for user-requested Bangladesh search and reverse lookup.
  * OOP CONCEPTS: Implements GeocodingService (abstraction and runtime polymorphism); private cache/rate state is
- * encapsulated; constructor injection composes RestClient, boundary validation, and the official-area fallback.
+ * encapsulated; constructor-based dependency injection supplies RestClient, boundary validation, and the official-area fallback.
  * INTERACTION: GeocodingController delegates requests here; EmergencyReportService independently validates coordinates.
  * WHY IT EXISTS: User-triggered Nominatim lookups stay throttled while selected points remain usable during lookup gaps.
  * বাংলা: Nominatim না পেলে সরকারি এলাকার নাম বা আসল স্থানাঙ্ক দিয়ে map point ব্যবহারযোগ্য রাখে।

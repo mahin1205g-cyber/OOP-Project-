@@ -1,7 +1,8 @@
 /**
  * CLASS: RescueTeamController
  * PURPOSE: Provides a rescue account only its team's emergencies and progress update endpoint.
- * OOP CONCEPTS: Encapsulates HTTP routes and uses constructor injection to delegate work to a service.
+ * OOP CONCEPTS: Encapsulates HTTP routes; constructor-based dependency injection supplies RescueProgressService,
+ * which owns the business rules and derives team ownership from the authenticated account.
  * INTERACTION: RescueProgressService derives the team from the logged-in account and validates ownership.
  * WHY IT EXISTS: Rescue staff cannot list other teams' work or change assignment ownership.
  * বাংলা: rescue staff শুধু নিজের দলের emergency দেখে ও progress দেয়।

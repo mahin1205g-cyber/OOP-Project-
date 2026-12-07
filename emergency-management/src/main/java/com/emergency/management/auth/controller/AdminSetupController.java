@@ -1,7 +1,7 @@
 /**
  * CLASS: AdminSetupController
  * PURPOSE: Publishes the one-time public setup status and first-ADMIN creation endpoint.
- * OOP CONCEPTS: Encapsulation limits this class to HTTP mapping; constructor injection composes AdminAccountService;
+ * OOP CONCEPTS: Encapsulation limits this class to HTTP mapping; constructor-based dependency injection supplies AdminAccountService;
  * validated DTOs isolate untrusted website input from persistence entities.
  * INTERACTION: The React setup page reads status and submits identity/password fields; the service assigns ADMIN.
  * WHY IT EXISTS: A fresh deployment needs its first administrator without terminal bootstrap credentials.

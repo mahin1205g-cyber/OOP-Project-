@@ -1,7 +1,7 @@
 /**
  * CLASS: AdminTeamLeaderService
  * PURPOSE: Appoints a verified active rescue member as the leader of a selected team.
- * OOP CONCEPTS: Encapsulation owns appointment policy; constructor injection composes locked repositories and
+ * OOP CONCEPTS: Encapsulation owns appointment policy; constructor-based dependency injection supplies locked repositories and
  * authenticated identity; RescueTeam's domain method guards leader association and lifecycle state.
  * INTERACTION: AdminRescueTeamController delegates here; membership history records the actual Admin actor.
  * WHY IT EXISTS: Rescue members cannot appoint themselves or change the owner of another team.

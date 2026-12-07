@@ -1,11 +1,11 @@
 /**
  * CLASS: AdminRescueTeamController
- * PURPOSE: Exposes the ADMIN-only rescue-team capacity, creation, member registration, and lifecycle API.
- * OOP CONCEPTS: Encapsulation keeps routing at the HTTP boundary; constructor injection composes a service;
+ * PURPOSE: Exposes the ADMIN-only rescue-team capacity, creation, member management, and lifecycle API.
+ * OOP CONCEPTS: Encapsulation keeps routing at the HTTP boundary; constructor-based dependency injection supplies a service;
  * dependency inversion delegates all business rules to RescueTeamManagementService.
  * INTERACTION: Spring Security and method rules require ADMIN; the service uses authenticated persistence rules.
  * WHY IT EXISTS: Team management must be a real protected backend workflow, not a frontend-only control.
- * বাংলা: team management-এর সব API শুধু ADMIN-এর জন্য প্রকাশ করে।
+ * বাংলা: team তৈরি, member management ও lifecycle API শুধু ADMIN-এর জন্য প্রকাশ করে।
  */
 package com.emergency.management.rescue.controller;
 
@@ -27,6 +27,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -75,6 +76,11 @@ public class AdminRescueTeamController {
     public RescueTeamManagementResponse registerMember(@PathVariable Long teamId,
             @Valid @RequestBody RegisterRescueTeamMemberRequest request) {
         return service.registerMember(teamId, request);
+    }
+
+    @DeleteMapping("/{teamId}/members/{memberId}")
+    public RescueTeamManagementResponse removeMember(@PathVariable Long teamId, @PathVariable Long memberId) {
+        return service.removeMember(teamId, memberId);
     }
 
     @PatchMapping("/{teamId}/activation")

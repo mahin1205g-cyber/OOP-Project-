@@ -1,7 +1,7 @@
 /**
  * CLASS: AdminAccountController
  * PURPOSE: Exposes Admin Dashboard endpoints for listing and creating equal-permission ADMIN accounts.
- * OOP CONCEPTS: Encapsulation keeps HTTP routing separate from policy; constructor injection composes the service;
+ * OOP CONCEPTS: Encapsulation keeps HTTP routing separate from policy; constructor-based dependency injection supplies the service;
  * method security restricts every route to the ADMIN role.
  * INTERACTION: Delegates validated requests to AdminAccountService, which assigns Role.ADMIN server-side.
  * WHY IT EXISTS: Existing admins need a protected way to create additional administrator accounts.

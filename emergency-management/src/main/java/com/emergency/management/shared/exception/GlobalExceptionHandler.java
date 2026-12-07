@@ -1,7 +1,8 @@
 /**
  * CLASS: GlobalExceptionHandler
  * PURPOSE: Converts expected business and request validation errors into consistent HTTP responses.
- * OOP CONCEPTS: Composition delegates the immutable body to ApiErrorResponse; exception handling is centralized.
+ * OOP CONCEPTS: Encapsulation centralizes exception-to-HTTP mapping; ApiErrorResponse is the immutable response value
+ * returned by these handlers.
  * INTERACTION: Receives exceptions from controllers and services and returns safe API response bodies.
  * WHY IT EXISTS: Controllers stay focused on routing instead of repeating error formatting.
  * বাংলা: Controller-এর error handling এক জায়গায় করে response একরকম রাখে।

@@ -1,8 +1,8 @@
 /**
  * CLASS: EmergencyReportWriter
  * PURPOSE: Persists a report together with its initial status history and administrator notification.
- * OOP CONCEPTS: Encapsulation groups one atomic write operation; constructor injection composes repository and
- * notification interfaces; composition keeps the report, audit row, and alert in one transaction.
+ * OOP CONCEPTS: Encapsulation groups one atomic write operation; constructor-based dependency injection supplies
+ * repository and notification interfaces; transaction coordination saves the report, audit row, and alert together.
  * INTERACTION: EmergencyReportService calls this separate Spring bean so a failed insert can be recovered outside
  * the writer transaction when two requests reuse the same idempotency key.
  * WHY IT EXISTS: Independent transaction boundaries make retry recovery reliable without losing audit records.

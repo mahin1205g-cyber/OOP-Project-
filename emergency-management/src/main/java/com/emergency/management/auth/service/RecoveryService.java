@@ -1,12 +1,12 @@
 /**
  * CLASS: RecoveryService
  * PURPOSE: Recovers an account by matching the submitted registered identity details.
- * OOP CONCEPTS: Encapsulation keeps recovery rules inside this service; composition uses UserRepository
- * and PasswordEncoder; constructor injection supplies those collaborators; exception handling reports mismatches.
+ * OOP CONCEPTS: Encapsulation keeps recovery rules inside this service; constructor-based dependency injection
+ * supplies UserRepository and PasswordEncoder abstractions; exception handling reports invalid matches safely.
  * INTERACTION: AuthController delegates recovery requests here; UserRepository loads accounts and BCrypt
  * PasswordEncoder stores the replacement password hash.
  * WHY IT EXISTS: Keeps account recovery business rules outside HTTP controllers.
- * বাংলা: নিবন্ধিত তথ্য মিলিয়ে username দেখায় বা BCrypt দিয়ে password বদলায়।
+ * বাংলা: শুধু নিবন্ধিত email/mobile মিলিয়ে username দেখায় বা BCrypt দিয়ে password বদলায়।
  */
 package com.emergency.management.auth.service;
 
@@ -17,7 +17,11 @@ import com.emergency.management.shared.exception.BusinessRuleException;
 import com.emergency.management.user.AppUser;
 import com.emergency.management.user.UserRepository;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -36,26 +40,29 @@ public class RecoveryService {
     @Transactional
     public void recoverPassword(PasswordRecoveryRequest request) {
         checkBcryptLength(request.newPassword());
-        AppUser account = userRepository.findByUsernameIgnoreCase(request.registeredUsername().trim())
-                .filter(user -> matchesContact(user, request.registeredEmailOrMobile().trim()))
+        AppUser account = findByContact(request.registeredEmailOrMobile().trim())
                 .orElseThrow(this::detailsMismatch);
         account.changePasswordHash(passwordEncoder.encode(request.newPassword()));
     }
 
     @Transactional(readOnly = true)
     public UsernameRecoveryResponse recoverUsername(UsernameRecoveryRequest request) {
-        String fullName = request.fullName().trim();
-        String contact = request.registeredEmailOrMobile().trim();
-        Optional<AppUser> account = isEmail(contact)
-                ? userRepository.findByFullNameIgnoreCaseAndEmailIgnoreCase(fullName, contact)
-                : userRepository.findByFullNameIgnoreCaseAndMobileNumber(fullName, normalizeMobile(contact));
+        Optional<AppUser> account = findByContact(request.registeredEmailOrMobile().trim());
         return account.map(user -> new UsernameRecoveryResponse(user.getUsername()))
                 .orElseThrow(this::detailsMismatch);
     }
 
-    private boolean matchesContact(AppUser user, String contact) {
-        return isEmail(contact) ? user.getEmail().equalsIgnoreCase(contact)
-                : user.getMobileNumber().equals(normalizeMobile(contact));
+    private Optional<AppUser> findByContact(String contact) {
+        if (isEmail(contact)) return userRepository.findByEmailIgnoreCase(contact);
+
+        String normalized = normalizeMobile(contact);
+        Set<String> mobileVariants = new LinkedHashSet<>();
+        mobileVariants.add(contact);
+        mobileVariants.add(normalized);
+        mobileVariants.add(normalized.substring(1));
+        if (normalized.startsWith("+880")) mobileVariants.add("0" + normalized.substring(4));
+        List<AppUser> matches = userRepository.findAllByMobileNumberIn(new ArrayList<>(mobileVariants));
+        return matches.size() == 1 ? Optional.of(matches.get(0)) : Optional.empty();
     }
 
     private boolean isEmail(String value) {

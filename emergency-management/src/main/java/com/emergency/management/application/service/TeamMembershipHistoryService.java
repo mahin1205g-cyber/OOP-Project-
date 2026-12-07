@@ -1,8 +1,8 @@
 /**
  * CLASS: TeamMembershipHistoryService
  * PURPOSE: Reads durable membership audit events for administrators and a team's appointed leader.
- * OOP CONCEPTS: Encapsulation centralizes team-scope rules; constructor injection composes repositories and leader identity;
- * immutable DTO mapping hides entity persistence details.
+ * OOP CONCEPTS: Encapsulation centralizes team-scope rules; constructor-based dependency injection supplies the
+ * repositories and identity service; immutable DTO mapping hides entity persistence details.
  * INTERACTION: AdminRescueTeamController and TeamLeaderController call it; TeamMembershipHistoryRepository stores events.
  * WHY IT EXISTS: Team ownership changes need transparent review without exposing other teams to a leader.
  * বাংলা: Admin সব দলের এবং leader শুধু নিজের দলের membership history দেখতে পারে।

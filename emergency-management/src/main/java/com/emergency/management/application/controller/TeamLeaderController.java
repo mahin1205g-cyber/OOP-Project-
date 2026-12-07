@@ -1,15 +1,17 @@
 /**
  * CLASS: TeamLeaderController
- * PURPOSE: Exposes a rescue member’s own team, join-request review and member removal actions.
- * OOP CONCEPTS: Encapsulation keeps the HTTP boundary small; constructor injection composes team-leader services;
+ * PURPOSE: Exposes a rescue leader’s own team, existing-member linking/removal, and join-request review actions.
+ * OOP CONCEPTS: Encapsulation keeps the HTTP boundary small; constructor-based dependency injection supplies team-leader services;
  * method security restricts requests to RESCUE_TEAM and the service verifies appointed leadership.
  * INTERACTION: TeamLeaderService and TeamJoinApplicationService derive team ownership from SecurityContext.
  * WHY IT EXISTS: A leader must never manage membership in a different team.
- * বাংলা: appointed team leader-এর own team ও membership review API প্রকাশ করে।
+ * বাংলা: appointed team leader-এর own team-এ existing member add/remove ও membership review API প্রকাশ করে।
  */
 package com.emergency.management.application.controller;
 
 import com.emergency.management.application.dto.ApplicationDecisionRequest;
+import com.emergency.management.application.dto.AddExistingTeamMemberRequest;
+import com.emergency.management.application.dto.EligibleRescueMemberResponse;
 import com.emergency.management.application.dto.TeamJoinApplicationResponse;
 import com.emergency.management.application.dto.TeamMembershipHistoryResponse;
 import com.emergency.management.application.service.TeamJoinApplicationService;
@@ -44,6 +46,14 @@ public class TeamLeaderController {
 
     @GetMapping
     public RescueTeamManagementResponse overview() { return teamLeaderService.overview(); }
+
+    @PostMapping("/members")
+    public RescueTeamManagementResponse addMember(@Valid @RequestBody AddExistingTeamMemberRequest request) {
+        return teamLeaderService.addMember(request);
+    }
+
+    @GetMapping("/eligible-members")
+    public List<EligibleRescueMemberResponse> eligibleMembers() { return teamLeaderService.eligibleMembers(); }
 
     @GetMapping("/membership-history")
     public List<TeamMembershipHistoryResponse> membershipHistory() { return membershipHistoryService.forCurrentLeader(); }

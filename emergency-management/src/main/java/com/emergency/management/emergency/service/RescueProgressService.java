@@ -1,8 +1,9 @@
 /**
  * CLASS: RescueProgressService
  * PURPOSE: Lists, accepts and updates only emergencies assigned to the signed-in member's team.
- * OOP CONCEPTS: Encapsulation owns progress policy; composition writes status and note history together;
- * constructor injection composes identity, persistence and notification abstractions.
+ * OOP CONCEPTS: Encapsulation owns progress policy; constructor-based dependency injection supplies identity,
+ * persistence, and notification abstractions; associations link progress records to reports and staff accounts.
+ * OOP EXAMPLE: updateProgress() delegates legal status changes to EmergencyCase.updateProgress().
  * INTERACTION: RescueTeamController delegates actions here; EmergencyCase enforces lifecycle transitions.
  * WHY IT EXISTS: Rescue staff must not choose reports, change ownership or update another team's work.
  * বাংলা: authenticated rescue member-এর active team-এর assigned report পরিচালনা করে।
@@ -23,6 +24,7 @@ import com.emergency.management.notification.service.NotificationService;
 import com.emergency.management.security.AuthenticatedUserService;
 import com.emergency.management.shared.exception.BusinessRuleException;
 import com.emergency.management.user.AppUser;
+import com.emergency.management.user.Role;
 import com.emergency.management.rescue.domain.RescueTeam;
 import com.emergency.management.rescue.domain.RescueTeamMember;
 import com.emergency.management.rescue.repository.RescueTeamMemberRepository;
@@ -111,6 +113,9 @@ public class RescueProgressService {
                     ? "The rescue team marked your emergency resolved." : "The rescue team started responding to your emergency.";
             notificationService.notifyUser(emergency.getCitizen(), type, title, message, emergency.getId());
             if (request.status() == EmergencyStatus.RESOLVED) {
+                notificationService.notifyRole(Role.ADMIN, NotificationType.EMERGENCY_RESOLVED,
+                        "Emergency task completed", "The assigned rescue team marked an emergency resolved.",
+                        emergency.getId());
                 RescueTeam assignedTeam = teamRepository.findByIdForUpdate(emergency.getAssignedTeam().getId())
                         .orElseThrow(() -> new BusinessRuleException(HttpStatus.NOT_FOUND, "RESCUE_TEAM_NOT_FOUND",
                                 "Rescue team was not found."));

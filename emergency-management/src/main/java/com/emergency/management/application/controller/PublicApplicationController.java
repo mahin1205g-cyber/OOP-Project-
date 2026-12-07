@@ -1,7 +1,7 @@
 /**
  * CLASS: PublicApplicationController
  * PURPOSE: Exposes public rescue-team application submission and a limited team chooser.
- * OOP CONCEPTS: Encapsulation keeps HTTP routing small; constructor injection composes application services;
+ * OOP CONCEPTS: Encapsulation keeps HTTP routing small; constructor-based dependency injection supplies application services;
  * immutable DTOs separate untrusted input from JPA entities.
  * INTERACTION: React auth pages call these routes; Admin controllers review rescue-team applications later.
  * WHY IT EXISTS: Rescue applicants need a persisted request flow while public requests cannot select account roles.

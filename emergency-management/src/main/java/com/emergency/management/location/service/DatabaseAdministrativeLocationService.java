@@ -2,7 +2,7 @@
  * SERVICE: DatabaseAdministrativeLocationService
  * PURPOSE: Serves cascading division, district, upazila, union, and ward options from Neon-backed JPA records.
  * OOP CONCEPTS: Implements AdministrativeLocationService (overriding and runtime polymorphism); private dependencies
- * are encapsulated and constructor injection composes the repository with the independent point resolver.
+ * are encapsulated and constructor-based dependency injection supplies the repository and independent point resolver.
  * INTERACTION: AdministrativeLocationController delegates dropdown requests here; NominatimGeocodingService uses the
  * same service contract for point resolution, delegated to DghsAdministrativeLocationService.
  * WHY IT EXISTS: A live GIS outage must not empty the address dropdowns after the official data is imported.

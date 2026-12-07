@@ -1,8 +1,9 @@
 /**
  * ABSTRACT CLASS: AbstractAccount
  * PURPOSE: Supplies common private account identity and Spring Security behavior to persisted SERMS accounts.
- * OOP CONCEPTS: Abstraction leaves getRole() to concrete accounts; encapsulation protects credentials;
- * inheritance provides shared behavior; getAuthorities() calls the overridden role method polymorphically.
+ * OOP CONCEPTS: Abstraction declares getRole() without choosing a role; encapsulation keeps fields private and
+ * exposes controlled methods; AppUser inherits this behavior and overrides getRole().
+ * OOP EXAMPLE: getAuthorities() calls getRole(); at runtime AppUser.getRole() supplies the stored role.
  * INTERACTION: AppUser extends it, persists its fields through JPA, and supplies the stored Role value.
  * WHY IT EXISTS: Common login behavior belongs in one reusable base while role data stays explicit.
  * বাংলা: সব account-এর নিরাপদ identity behavior-এর abstract ভিত্তি।

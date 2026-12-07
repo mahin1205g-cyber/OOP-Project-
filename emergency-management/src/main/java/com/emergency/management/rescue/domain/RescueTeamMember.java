@@ -1,8 +1,9 @@
 /**
  * CLASS: RescueTeamMember
  * PURPOSE: Links one real registered RESCUE_TEAM account to a rescue unit and records active membership.
- * OOP CONCEPTS: Encapsulation protects membership state; association connects AppUser and RescueTeam; constructor
- * injection of the two entities establishes the link, while activate/deactivate control state changes.
+ * OOP CONCEPTS: Encapsulation protects membership state; associations connect AppUser and RescueTeam; the domain
+ * constructor receives both related objects, while activate()/deactivate() control state changes.
+ * OOP EXAMPLE: RescueTeamManagementService constructs the membership link, then the member methods change its state.
  * INTERACTION: RescueTeamManagementService creates and activates members; RescueProgressService resolves the
  * authenticated member's active team; assignment notifications target its active members.
  * WHY IT EXISTS: Team capacity and one-active-team-per-member rules require explicit persisted membership.

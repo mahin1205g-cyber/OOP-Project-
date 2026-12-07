@@ -20,6 +20,10 @@ function RescueTeamManagement({ session }) {
   const [notice, setNotice] = useState(null);
   const [openHistoryTeamId, setOpenHistoryTeamId] = useState(null);
   const [teamHistories, setTeamHistories] = useState({});
+  const teamsToPrepare = teams.filter((team) => team.active
+    ? team.availabilityStatus !== "AVAILABLE" && team.activeAssignmentCount === 0
+    : team.activeMemberCount >= 5 && team.leaderMemberId && team.activeAssignmentCount === 0
+      && team.members.some((member) => member.id === team.leaderMemberId && member.active));
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -92,6 +96,20 @@ function RescueTeamManagement({ session }) {
     }
   }
 
+  async function removeMember(team, member) {
+    setBusyTeamId(team.id);
+    setNotice(null);
+    try {
+      await sermsApi.delete(`/api/admin/rescue-teams/${team.id}/members/${member.id}`, session.accessToken);
+      setNotice({ success: true, text: t("workspace.applications.memberRemoved") });
+      await load();
+    } catch (error) {
+      setNotice({ success: false, text: workspaceErrorText(error, t, "teamManagementFailed") });
+    } finally {
+      setBusyTeamId(null);
+    }
+  }
+
   async function toggleTeamHistory(team) {
     if (openHistoryTeamId === team.id) {
       setOpenHistoryTeamId(null);
@@ -125,6 +143,11 @@ function RescueTeamManagement({ session }) {
         <CapacityCard label={t("workspace.busyTeams")} value={capacity.busyTeams} />
       </div>}
 
+      {capacity?.availableTeams === 0 && teams.length > 0 && <div className="team-readiness-notice" role="status">
+        <div><strong>{t("workspace.noAvailableTeamsTitle")}</strong><p>{teamsToPrepare.length > 0 ? t("workspace.readyTeamsActivateHint") : t("workspace.noReadyTeamsHint")}</p></div>
+        {teamsToPrepare.map((team) => <button key={team.id} type="button" className="workspace-primary-action" disabled={busyTeamId === team.id} onClick={() => updateTeam(team, team.active ? "availability" : "activation", team.active ? { status: "AVAILABLE" } : { active: true, leaderMemberId: team.leaderMemberId })}>{t(team.active ? "workspace.setTeamAvailable" : "workspace.activateTeam")}: {team.name}</button>)}
+      </div>}
+
       <form className="team-create-form" onSubmit={createTeam}>
         <div className="team-section-heading"><ShieldCheck size={17} /><h2>{t("workspace.teamCreateTitle")}</h2></div>
         <div className="team-create-fields">
@@ -149,7 +172,16 @@ function RescueTeamManagement({ session }) {
             <span>{t("workspace.teamWorkload")}: {team.activeAssignmentCount}</span>
             {team.leaderName && <span>{t("workspace.teamLeader")}: {team.leaderName}</span>}
           </div>
-          {team.members.length === 0 ? <p className="dashboard-empty-state">{t("workspace.teamNoMembers")}</p> : <ul className="team-member-list">{team.members.map((member) => <li key={member.id}><span><strong>{member.fullName}</strong><small>@{member.username} · {member.email} · {member.mobileNumber}</small></span>{member.teamLeader && <span className="team-leader-tag">{t("workspace.teamLeader")}</span>}</li>)}</ul>}
+          {team.members.length === 0 ? <p className="dashboard-empty-state">{t("workspace.teamNoMembers")}</p> : <ul className="team-member-list">{team.members.map((member) => <li key={member.id}>
+            <span><strong>{member.fullName}</strong><small>@{member.username} · {member.email} · {member.mobileNumber}</small></span>
+            <span className="team-member-controls">
+              {member.teamLeader && <span className="team-leader-tag">{t("workspace.teamLeader")}</span>}
+              {member.active && !member.teamLeader && <button type="button" className="workspace-danger-action"
+                disabled={busyTeamId === team.id || (team.active && team.activeMemberCount <= 5)}
+                onClick={() => removeMember(team, member)}>{t("workspace.applications.removeMember")}</button>}
+            </span>
+          </li>)}</ul>}
+          {team.active && team.activeMemberCount <= 5 && <p className="auth-field-hint">{t("workspace.minimumMembersRemovalHint")}</p>}
           <div className="team-current-assignments">
             <h3>{t("workspace.currentAssignments")}</h3>
             {team.activeAssignments.length === 0 ? <p>{t("workspace.noActiveAssignments")}</p> : <ul>{team.activeAssignments.map((assignment) => <li key={assignment.emergencyId}><strong>#{assignment.emergencyId} · {assignment.title}</strong><span>{t(`workspace.statuses.${assignment.status}`)} · {t(`workspace.priorities.${assignment.priority}`)}</span></li>)}</ul>}

@@ -1,8 +1,8 @@
 /**
  * CLASS: AdminEmergencyService
  * PURPOSE: Implements the admin queue, review, priority and detail workflow.
- * OOP CONCEPTS: Encapsulation centralizes review policy; composition builds admin projections from domain/history objects;
- * constructor injection supplies repositories, authenticated identity, notifications and the report mapper.
+ * OOP CONCEPTS: Encapsulation centralizes review policy; response records compose safe domain/history projections;
+ * constructor-based dependency injection supplies repositories, authenticated identity, notifications and the mapper.
  * INTERACTION: AdminEmergencyController delegates here; assignment operations remain in EmergencyAssignmentService.
  * WHY IT EXISTS: Only authenticated admins may review citizen reports or change their priority.
  * বাংলা: admin queue, review, priority এবং audit detail নিয়ন্ত্রণ করে।

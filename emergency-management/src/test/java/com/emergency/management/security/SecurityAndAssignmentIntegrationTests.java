@@ -9,10 +9,9 @@
  */
 package com.emergency.management.security;
 
-import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.MatcherAssert.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -291,21 +290,73 @@ class SecurityAndAssignmentIntegrationTests {
     }
 
     @Test
-    void disabledRecoveryDeliveryIsReportedWithoutAccountEnumerationOrFakeSuccess() throws Exception {
-        String passwordRequest = "{" + "\"registeredUsername\":\"citizen\",\"registeredEmailOrMobile\":\"citizen@example.com\"}";
-        String unknownPasswordRequest = "{" + "\"registeredUsername\":\"nobody\",\"registeredEmailOrMobile\":\"nobody@example.com\"}";
-        var known = mockMvc.perform(post("/api/auth/recover/password").contentType(MediaType.APPLICATION_JSON).content(passwordRequest))
-                .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.deliveryConfigured").value(false))
-                .andReturn().getResponse().getContentAsString();
-        var unknown = mockMvc.perform(post("/api/auth/recover/password").contentType(MediaType.APPLICATION_JSON).content(unknownPasswordRequest))
-                .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.deliveryConfigured").value(false))
-                .andReturn().getResponse().getContentAsString();
-        org.junit.jupiter.api.Assertions.assertEquals(known, unknown);
-        assertThat(known, containsString("No message was sent"));
+    void assignedTeamCanResolveEmergencyAndCitizenCanTrackTheUpdate() throws Exception {
+        Long emergencyId = approvedEmergency.getId();
+
+        mockMvc.perform(post("/api/admin/emergencies/{id}/assignment", emergencyId)
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                                .user("admin").roles("ADMIN"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{" + "\"teamId\":" + eligibleTeam.getId() + "}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ASSIGNED"));
+
+        mockMvc.perform(get("/api/rescue-team/emergencies")
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                                .user("rescue-one").roles("RESCUE_TEAM")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(emergencyId));
+
+        mockMvc.perform(post("/api/rescue-team/emergencies/{id}/accept", emergencyId)
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                                .user("rescue-one").roles("RESCUE_TEAM")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ACCEPTED"));
+
+        mockMvc.perform(patch("/api/rescue-team/emergencies/{id}/progress", emergencyId)
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                                .user("rescue-one").roles("RESCUE_TEAM"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"IN_PROGRESS\",\"note\":\"Rescue operation started.\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+
+        mockMvc.perform(patch("/api/rescue-team/emergencies/{id}/progress", emergencyId)
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                                .user("rescue-one").roles("RESCUE_TEAM"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"RESOLVED\",\"note\":\"Residents are safe.\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("RESOLVED"));
+
+        mockMvc.perform(get("/api/citizen/emergencies/{id}/tracking", emergencyId)
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                                .user("citizen").roles("CITIZEN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.emergency.status").value("RESOLVED"))
+                .andExpect(jsonPath("$.progressUpdates.length()").value(2));
+    }
+
+    @Test
+    void recoveryMatchesRegisteredDetailsWithoutSendingMessages() throws Exception {
+        String replacementPassword = "NewP@ssword2026";
+        mockMvc.perform(post("/api/auth/recover/password").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"registeredEmailOrMobile":"citizen@example.com",
+                                 "newPassword":"%s","confirmPassword":"%s"}
+                                """.formatted(replacementPassword, replacementPassword)))
+                .andExpect(status().isNoContent());
+        org.junit.jupiter.api.Assertions.assertTrue(passwordEncoder.matches(replacementPassword,
+                userRepository.findByUsernameIgnoreCase("citizen").orElseThrow().getPassword()));
+
         mockMvc.perform(post("/api/auth/recover/username").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"fullName\":\"Citizen Account\",\"registeredEmailOrMobile\":\"citizen@example.com\"}"))
-                .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.deliveryConfigured").value(false));
+                        .content("{\"registeredEmailOrMobile\":\"citizen@example.com\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("citizen"));
+        mockMvc.perform(post("/api/auth/recover/username").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"registeredEmailOrMobile\":\"unknown@example.com\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("RECOVERY_DETAILS_MISMATCH"));
     }
 
     private AppUser user(String username, Role role) {
@@ -317,18 +368,21 @@ class SecurityAndAssignmentIntegrationTests {
 
     private RescueTeam createActiveTeam(String name, String district, AppUser leaderAccount) {
         RescueTeam team = rescueTeamRepository.save(new RescueTeam(name, district, leaderAccount));
-        rescueTeamMemberRepository.save(new RescueTeamMember(team, leaderAccount));
+        List<RescueTeamMember> members = new java.util.ArrayList<>();
+        RescueTeamMember leader = new RescueTeamMember(team, leaderAccount);
+        team.addMember(leader);
+        members.add(rescueTeamMemberRepository.save(leader));
         for (int index = 2; index <= 5; index++) {
             AppUser memberAccount = user(leaderAccount.getUsername() + "-member-" + index, Role.RESCUE_TEAM);
             userRepository.save(memberAccount);
-            rescueTeamMemberRepository.save(new RescueTeamMember(team, memberAccount));
+            RescueTeamMember member = new RescueTeamMember(team, memberAccount);
+            team.addMember(member);
+            members.add(rescueTeamMemberRepository.save(member));
         }
 
-        List<RescueTeamMember> members = rescueTeamMemberRepository.findAllByTeamOrderByIdAsc(team);
         members.forEach(RescueTeamMember::activate);
         rescueTeamMemberRepository.saveAll(members);
-        RescueTeam managedTeam = rescueTeamRepository.findById(team.getId()).orElseThrow();
-        managedTeam.activate(members.getFirst());
-        return rescueTeamRepository.save(managedTeam);
+        team.activate(members.getFirst());
+        return rescueTeamRepository.save(team);
     }
 }

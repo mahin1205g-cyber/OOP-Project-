@@ -28,17 +28,36 @@ async function request(path, { method = "GET", body, token } = {}) {
   }
 
   const contentType = response.headers.get("content-type") || "";
-  const data = response.status === 204
-    ? null
-    : contentType.toLowerCase().includes("json")
-      ? await response.json()
-      : await response.text();
+  let responseText = "";
+  if (response.status !== 204) {
+    try {
+      responseText = await response.text();
+    } catch {
+      // Keep the HTTP status even if the response body was interrupted.
+    }
+  }
+
+  let data = null;
+  if (responseText) {
+    if (contentType.toLowerCase().includes("json")) {
+      try {
+        data = JSON.parse(responseText);
+      } catch {
+        data = { message: `The server returned an invalid response (HTTP ${response.status}).` };
+      }
+    } else if (!contentType.toLowerCase().includes("text/html")) {
+      data = responseText;
+    }
+  }
 
   if (!response.ok) {
+    const message = typeof data === "string"
+      ? data
+      : data?.message || data?.detail || `Request failed with HTTP ${response.status}.`;
     throw new ApiError({
       status: response.status,
       code: data?.code || "DEFAULT",
-      message: data?.message || data?.detail || "",
+      message,
       fieldErrors: data?.fieldErrors || {},
       data,
     });
@@ -55,8 +74,6 @@ export const sermsApi = {
   createAdminAccount: (values, token) => request("/api/admin/accounts", { method: "POST", body: values, token }),
   requestPasswordRecovery: (values) => request("/api/auth/recover/password", { method: "POST", body: values }),
   requestUsernameRecovery: (values) => request("/api/auth/recover/username", { method: "POST", body: values }),
-  resetPassword: (values) => request("/api/auth/recover/password/confirm", { method: "POST", body: values }),
-  confirmUsernameRecovery: (values) => request("/api/auth/recover/username/confirm", { method: "POST", body: values }),
   get: (path, token) => request(path, { token }),
   post: (path, body, token) => request(path, { method: "POST", body, token }),
   put: (path, body, token) => request(path, { method: "PUT", body, token }),

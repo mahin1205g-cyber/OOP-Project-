@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Clock3, MapPin, Search, Users } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, Clock3, MapPin, Search, Users } from "lucide-react";
 import { sermsApi } from "../../api/sermsApi.js";
 import { usePreferences } from "../../contexts/PreferencesContext.jsx";
 import EmergencyMap from "./EmergencyMap.jsx";
@@ -12,7 +12,7 @@ function formatTime(value, language) {
   return new Intl.DateTimeFormat(language === "bn" ? "bn-BD" : "en", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 }
 
-function AdminAssignments({ session }) {
+function AdminAssignments({ session, onManageTeams }) {
   const { t, language } = usePreferences();
   const [emergencies, setEmergencies] = useState([]);
   const [teams, setTeams] = useState([]);
@@ -23,6 +23,7 @@ function AdminAssignments({ session }) {
   const [failed, setFailed] = useState(false);
   const [notice, setNotice] = useState(null);
   const [busyId, setBusyId] = useState(null);
+  const [busyTeamId, setBusyTeamId] = useState(null);
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [searchInput, setSearchInput] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
@@ -33,12 +34,14 @@ function AdminAssignments({ session }) {
     try {
       const params = new URLSearchParams({ status: statusFilter });
       if (searchTerm) params.set("q", searchTerm);
-      const [rows, availableTeams] = await Promise.all([
+      const [rows, eligibleTeams, allTeams] = await Promise.all([
         sermsApi.get(`/api/admin/emergencies?${params}`, session.accessToken),
         sermsApi.get("/api/admin/rescue-teams/eligible", session.accessToken),
+        sermsApi.get("/api/admin/rescue-teams", session.accessToken),
       ]);
+      const eligibleTeamIds = new Set(eligibleTeams.map((team) => team.id));
       setEmergencies(rows);
-      setTeams(availableTeams);
+      setTeams(allTeams.map((team) => ({ ...team, canAssign: eligibleTeamIds.has(team.id) })));
     } catch {
       setFailed(true);
     } finally {
@@ -92,6 +95,24 @@ function AdminAssignments({ session }) {
     }
   }
 
+  async function makeTeamAvailable(team) {
+    setBusyTeamId(team.id);
+    setNotice(null);
+    try {
+      if (team.active) {
+        await sermsApi.patch(`/api/admin/rescue-teams/${team.id}/availability`, { status: "AVAILABLE" }, session.accessToken);
+      } else {
+        await sermsApi.patch(`/api/admin/rescue-teams/${team.id}/activation`, { active: true, leaderMemberId: team.leaderMemberId }, session.accessToken);
+      }
+      setNotice({ type: "success", text: t("workspace.teamManagementSaved") });
+      await load();
+    } catch (error) {
+      setNotice({ type: "error", text: workspaceErrorText(error, t, "workspace.teamManagementFailed") });
+    } finally {
+      setBusyTeamId(null);
+    }
+  }
+
   async function loadDetails(emergencyId) {
     try {
       const value = await sermsApi.get(`/api/admin/emergencies/${emergencyId}`, session.accessToken);
@@ -130,6 +151,11 @@ function AdminAssignments({ session }) {
         const mayAssign = emergency.status === "APPROVED";
         const mayReassign = emergency.status === "ASSIGNED";
         const teamOptions = teams;
+        const teamsToPrepare = teamOptions.filter((team) => team.active
+          ? team.availabilityStatus !== "AVAILABLE" && team.activeAssignmentCount === 0
+          : team.activeMemberCount >= 5 && team.leaderMemberId && team.activeAssignmentCount === 0
+            && team.members.some((member) => member.id === team.leaderMemberId && member.active));
+        const selectedTeam = teamOptions.find((team) => team.id === Number(selectedTeams[emergency.id]));
         const detail = details[emergency.id];
         return (
           <li className="workspace-report-card" key={emergency.id}>
@@ -141,9 +167,11 @@ function AdminAssignments({ session }) {
             <p className="workspace-report-description">{emergency.description}</p>
             <div className="workspace-admin-meta"><span>{t("workspace.assignedTeam")}: {emergency.assignedTeamName || t("workspace.noneAssigned")}</span><label>{t("workspace.priority")}<select value={emergency.priority} disabled={busyId === emergency.id || ["RESOLVED", "REJECTED"].includes(emergency.status)} onChange={(event) => setPriority(emergency, event.target.value)}>{priorities.map((priority) => <option key={priority}>{priority}</option>)}</select></label></div>
             {emergency.status === "PENDING" && <div className="workspace-review-actions"><button type="button" className="workspace-primary-action" disabled={busyId === emergency.id} onClick={() => runAction(row, "approve")}>{t("workspace.approveEmergency")}</button><div className="workspace-rejection-control"><textarea aria-label={t("workspace.rejectionReason")} placeholder={t("workspace.rejectionReason")} value={rejectionReasons[emergency.id] || ""} maxLength={1000} onChange={(event) => setRejectionReasons((current) => ({ ...current, [emergency.id]: event.target.value }))} rows={2} /><button type="button" className="workspace-danger-action" disabled={busyId === emergency.id || !(rejectionReasons[emergency.id] || "").trim()} onClick={() => runAction(row, "reject")}>{t("workspace.rejectEmergency")}</button></div></div>}
-            {(mayAssign || mayReassign) && <div className="workspace-assignment-control"><label htmlFor={`team-${emergency.id}`}>{t(mayAssign ? "workspace.eligibleTeams" : "workspace.reassignTeam")}</label><select id={`team-${emergency.id}`} value={selectedTeams[emergency.id] || ""} onChange={(event) => setSelectedTeams((current) => ({ ...current, [emergency.id]: event.target.value }))}><option value="">{t("workspace.selectTeam")}</option>{teamOptions.map((team) => <option value={team.id} key={team.id}>#{team.id} · {team.name} · {team.district} · {team.leaderName} · {team.members.length}/5 · {t(`workspace.teamAvailability.${team.availabilityStatus}`)} · {t("workspace.teamWorkload")}: {team.activeAssignmentCount}</option>)}</select>
-              {selectedTeams[emergency.id] && (() => { const selectedTeam = teamOptions.find((team) => team.id === Number(selectedTeams[emergency.id])); return selectedTeam ? <div className="workspace-selected-team"><strong>{t("workspace.teamLeader")}: {selectedTeam.leaderName}</strong><span>{t("workspace.teamMembers")}: {selectedTeam.members.map((member) => member.fullName).join(", ")}</span><span>{t("workspace.teamWorkload")}: {selectedTeam.activeAssignmentCount}</span></div> : null; })()}
-              <div className="workspace-action-row"><button type="button" className="workspace-primary-action" disabled={!selectedTeams[emergency.id] || busyId === emergency.id || teamOptions.length === 0} onClick={() => runAction(row, "assign")}>{t(mayAssign ? "workspace.assignTeam" : "workspace.reassignTeam")}</button>{mayReassign && <button type="button" className="workspace-danger-action" disabled={busyId === emergency.id} onClick={() => runAction(row, "cancel")}>{t("workspace.cancelAssignment")}</button>}</div></div>}
+            {(mayAssign || mayReassign) && <div className="workspace-assignment-control"><label htmlFor={`team-${emergency.id}`}>{t(mayAssign ? "workspace.eligibleTeams" : "workspace.reassignTeam")}</label><select id={`team-${emergency.id}`} value={selectedTeams[emergency.id] || ""} onChange={(event) => setSelectedTeams((current) => ({ ...current, [emergency.id]: event.target.value }))}><option value="">{t("workspace.selectTeam")}</option>{teamOptions.map((team) => <option value={team.id} key={team.id} disabled={!team.canAssign}>#{team.id} · {team.name} · {team.district} · {team.leaderName || t("workspace.teamListNoLeader")} · {team.activeMemberCount}/5 · {t(`workspace.teamAvailability.${team.availabilityStatus}`)} · {t("workspace.teamWorkload")}: {team.activeAssignmentCount}{team.canAssign ? "" : ` · ${t("workspace.teamNotAssignable")}`}</option>)}</select>
+              {teamOptions.length === 0 && <p className="workspace-field-hint">{t("workspace.noTeamsYet")}</p>}
+              {teamOptions.length > 0 && !teamOptions.some((team) => team.canAssign) && <div className="workspace-field-hint workspace-no-eligible-teams"><p>{t("workspace.noAssignableTeams")}</p>{teamsToPrepare.map((team) => <button key={team.id} type="button" className="workspace-primary-action" disabled={busyTeamId === team.id} onClick={() => makeTeamAvailable(team)}>{t(team.active ? "workspace.setTeamAvailable" : "workspace.activateTeam")}: {team.name}</button>)}<button type="button" className="workspace-secondary-action" onClick={onManageTeams}>{t("workspace.manageTeams")} <ArrowRight size={14} /></button></div>}
+              {selectedTeam?.canAssign && <div className="workspace-selected-team"><strong>{t("workspace.teamLeader")}: {selectedTeam.leaderName || t("workspace.teamListNoLeader")}</strong><span>{t("workspace.teamMembers")}: {selectedTeam.members.filter((member) => member.active).map((member) => member.fullName).join(", ")}</span><span>{t("workspace.teamWorkload")}: {selectedTeam.activeAssignmentCount}</span></div>}
+              <div className="workspace-action-row"><button type="button" className="workspace-primary-action" disabled={!selectedTeam?.canAssign || busyId === emergency.id} onClick={() => runAction(row, "assign")}>{t(mayAssign ? "workspace.assignTeam" : "workspace.reassignTeam")}</button>{mayReassign && <button type="button" className="workspace-danger-action" disabled={busyId === emergency.id} onClick={() => runAction(row, "cancel")}>{t("workspace.cancelAssignment")}</button>}</div></div>}
             <div className="workspace-history"><button type="button" className="workspace-history-toggle" onClick={() => toggleDetails(emergency.id)}><Clock3 size={14} />{t(detail ? "workspace.hideDetails" : "workspace.viewDetails")}</button>
               {detail && <div className="workspace-admin-details"><EmergencyMap latitude={emergency.latitude} longitude={emergency.longitude} title={emergency.title} />
                 {emergency.rejectionReason && <p className="workspace-rejection-note"><strong>{t("workspace.rejectionReason")}:</strong> {emergency.rejectionReason}</p>}

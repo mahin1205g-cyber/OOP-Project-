@@ -1,8 +1,8 @@
 /**
  * CLASS: EmergencyReportService
  * PURPOSE: Creates citizen reports and assembles secure, persisted tracking views.
- * OOP CONCEPTS: Encapsulation owns reporting rules; constructor injection composes repositories and service contracts;
- * association links reports/events to the authenticated identity and composition stores the structured address.
+ * OOP CONCEPTS: Encapsulation owns reporting rules; constructor-based dependency injection supplies repositories and
+ * service contracts; associations link reports/events to the citizen and composition embeds the structured address.
  * INTERACTION: CitizenEmergencyController delegates here; EmergencyReportWriter commits report, history, and alert.
  * WHY IT EXISTS: Citizens need validated contacts, coordinate-optional submission, and safe idempotent retries.
  * বাংলা: authenticated citizen-এর ঠিকানা, ঐচ্ছিক স্থানাঙ্ক, duplicate retry, history ও notification পরিচালনা করে।
@@ -25,7 +25,11 @@ import com.emergency.management.location.dto.AdministrativeAddressDetails;
 import com.emergency.management.security.AuthenticatedUserService;
 import com.emergency.management.shared.exception.BusinessRuleException;
 import com.emergency.management.user.AppUser;
+import java.sql.SQLException;
 import java.util.List;
+import org.hibernate.exception.ConstraintViolationException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,6 +38,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class EmergencyReportService {
+    private static final Logger LOGGER = LoggerFactory.getLogger(EmergencyReportService.class);
+
     private final EmergencyRepository emergencyRepository;
     private final EmergencyStatusHistoryRepository statusHistoryRepository;
     private final EmergencyProgressUpdateRepository progressRepository;
@@ -85,6 +91,7 @@ public class EmergencyReportService {
         try {
             return toResponse(reportWriter.create(command));
         } catch (DataIntegrityViolationException exception) {
+            String constraint = logPersistenceConflict(exception);
             // The independently committed insert lets a concurrent retry be recovered after its unique-key race.
             EmergencyCase winningReport = emergencyRepository.findBySubmissionKey(request.submissionKey()).orElse(null);
             if (winningReport != null) {
@@ -92,9 +99,35 @@ public class EmergencyReportService {
                 throw new BusinessRuleException(HttpStatus.CONFLICT, "SUBMISSION_KEY_CONFLICT",
                         "This submission key belongs to another account. Refresh the form and submit again.");
             }
+            if ("emergencies_status_check".equals(constraint)) {
+                throw new BusinessRuleException(HttpStatus.SERVICE_UNAVAILABLE, "EMERGENCY_STATUS_SCHEMA_OUT_OF_SYNC",
+                        "Emergency reporting is temporarily unavailable because the database needs an update. "
+                                + "Please contact an administrator.");
+            }
             throw new BusinessRuleException(HttpStatus.CONFLICT, "REPORT_SAVE_CONFLICT",
-                    "The report could not be saved because the database rejected one of its values. Check My Reports before retrying.");
+                    "The report could not be saved. Please check the report details and try again.");
         }
+    }
+
+    /** Logs database diagnostic metadata only; submitted report values and SQL bind parameters stay private. */
+    private String logPersistenceConflict(DataIntegrityViolationException exception) {
+        String sqlState = null;
+        String constraint = null;
+        String causeType = exception.getClass().getSimpleName();
+        Throwable cause = exception;
+        while (cause != null) {
+            if (cause instanceof SQLException sqlException) {
+                sqlState = sqlException.getSQLState();
+                causeType = sqlException.getClass().getSimpleName();
+            }
+            if (cause instanceof ConstraintViolationException violation) {
+                constraint = violation.getConstraintName();
+            }
+            cause = cause.getCause();
+        }
+        LOGGER.warn("Emergency report database constraint rejected a write: sqlState={}, constraint={}, causeType={}",
+                sqlState, constraint, causeType);
+        return constraint;
     }
 
     @Transactional(readOnly = true)

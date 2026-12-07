@@ -1,8 +1,8 @@
 /**
  * CLASS: AdminAccountService
  * PURPOSE: Owns atomic first-admin setup and authenticated creation of additional ADMIN accounts.
- * OOP CONCEPTS: Encapsulation keeps role assignment and account rules in one service; constructor injection composes
- * repository, factory, and EntityManager abstractions; transactions protect account creation.
+ * OOP CONCEPTS: Encapsulation keeps role assignment and account rules in one service; constructor-based dependency
+ * injection supplies repository, factory, and EntityManager collaborators; transactions protect account creation.
  * INTERACTION: AdminSetupController serves first-admin setup; AdminAccountController serves authenticated admins;
  * ApplicationAccountFactory validates unique identity and hashes passwords through the configured BCrypt encoder.
  * WHY IT EXISTS: The first ADMIN must be created once from the website, then only an existing ADMIN can add peers.

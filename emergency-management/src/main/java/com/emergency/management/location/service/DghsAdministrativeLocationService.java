@@ -2,7 +2,7 @@
  * CLASS: DghsAdministrativeLocationService
  * PURPOSE: Resolves a map/GPS point to the official administrative polygon containing it.
  * OOP CONCEPTS: Implements AdministrativePointResolver (method overriding and runtime polymorphism); private client
- * state is encapsulated and constructor injection composes RestClient with BangladeshBoundaryService.
+ * state is encapsulated and constructor-based dependency injection supplies RestClient and BangladeshBoundaryService.
  * INTERACTION: DatabaseAdministrativeLocationService delegates coordinate resolution here; dropdown names come from Neon.
  * WHY IT EXISTS: The source layer has ward geometry for point-in-polygon lookup while Neon stores stable dropdown names.
  * বাংলা: DGHS-এর polygon ব্যবহার করে map/GPS point-এর প্রশাসনিক ঠিকানা বের করে।

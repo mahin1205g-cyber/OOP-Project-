@@ -1,7 +1,7 @@
 /**
  * CLASS: AuthenticatedUserService
  * PURPOSE: Resolves the current account from Spring Security's authenticated principal.
- * OOP CONCEPTS: Encapsulation hides SecurityContext lookup; constructor injection composes UserRepository.
+ * OOP CONCEPTS: Encapsulation hides SecurityContext lookup; constructor-based dependency injection supplies UserRepository.
  * INTERACTION: Citizen, admin, and rescue services use it instead of accepting actor/user ids from requests.
  * WHY IT EXISTS: A browser cannot impersonate another account by changing a submitted id.
  * বাংলা: request-এর user ID নয়, server-এর SecurityContext থেকে পরিচয় নেয়।

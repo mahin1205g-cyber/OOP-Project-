@@ -2,7 +2,8 @@
  * CLASS: EmergencyCase
  * PURPOSE: Stores one citizen report, emergency contact, and controlled review/assignment/response state.
  * OOP CONCEPTS: Encapsulation keeps state private; domain methods enforce lifecycle changes; composition embeds an
- * AdministrativeAddress value; association connects the report to its citizen and current rescue team.
+ * AdministrativeAddress value; associations connect the report to its citizen and current rescue team.
+ * OOP EXAMPLE: approve(), assign(), and updateProgress() reject transitions that are invalid for the current status.
  * INTERACTION: Report and assignment services create and update it; history entities record each change.
  * WHY IT EXISTS: The backend must validate report ownership and permit assignment only after approval.
  * বাংলা: নাগরিকের প্রতিবেদন, অবস্থা এবং বর্তমান উদ্ধারকারী দল সংরক্ষণ করে।

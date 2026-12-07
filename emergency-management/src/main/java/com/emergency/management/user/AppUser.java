@@ -1,8 +1,9 @@
 /**
  * CLASS: AppUser
  * PURPOSE: Stores one account role without National ID and preserves the rescue-team leader association.
- * OOP CONCEPTS: Inheritance reuses AbstractAccount identity/security behavior; method overriding supplies the
- * stored Role value, which AbstractAccount uses for polymorphic authorities; composition associates a team.
+ * OOP CONCEPTS: Inheritance reuses AbstractAccount identity/security behavior; overriding getRole() returns the
+ * stored Role, which AbstractAccount uses polymorphically; a one-to-one association links the team account.
+ * OOP EXAMPLE: new AppUser(..., Role.ADMIN).getAuthorities() resolves to ROLE_ADMIN through the overridden method.
  * INTERACTION: AuthService creates citizens, AccountDetailsService loads accounts, and RescueTeamMember links staff.
  * WHY IT EXISTS: Authentication and authorization use the account role saved in the database; all ADMIN accounts
  * receive the same authority.

@@ -3,8 +3,8 @@ import { usePreferences } from "../contexts/PreferencesContext.jsx";
 
 function itemsForRole(role, teamLeader) {
   const common = [{ key: "home", icon: "home" }, { key: "dashboard", icon: "dashboard" }];
-  if (role === "ADMIN") return [...common, { key: "emergencyQueue", icon: "users" }, { key: "teamManagement", icon: "users" }, { key: "rescueTeamApplications", icon: "clipboard" }, { key: "adminManagement", icon: "shield" }, { key: "notifications", icon: "bell" }, { key: "profile", icon: "user" }];
-  if (role === "RESCUE_TEAM") return [...common, { key: "rescueAssignments", icon: "clipboard" }, ...(teamLeader ? [{ key: "teamLeadership", icon: "users" }] : []), { key: "notifications", icon: "bell" }, { key: "profile", icon: "user" }];
+  if (role === "ADMIN") return [...common, { key: "emergencyQueue", icon: "users" }, { key: "teamManagement", icon: "users" }, { key: "teamList", icon: "clipboard" }, { key: "rescueTeamApplications", icon: "clipboard" }, { key: "adminManagement", icon: "shield" }, { key: "notifications", icon: "bell" }, { key: "profile", icon: "user" }];
+  if (role === "RESCUE_TEAM") return [...common, { key: "rescueAssignments", icon: "clipboard" }, ...(teamLeader ? [{ key: "teamLeadership", icon: "users" }, { key: "memberManagement", icon: "users" }] : []), { key: "notifications", icon: "bell" }, { key: "profile", icon: "user" }];
   return [...common, { key: "reportEmergency", icon: "reportEmergency" }, { key: "myReports", icon: "clipboard" }, { key: "notifications", icon: "bell" }, { key: "profile", icon: "user" }];
 }
 

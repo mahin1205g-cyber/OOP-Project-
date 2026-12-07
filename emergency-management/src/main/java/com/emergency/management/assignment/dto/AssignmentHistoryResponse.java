@@ -1,7 +1,8 @@
 /**
  * RECORD: AssignmentHistoryResponse
  * PURPOSE: Shows an audit event's action, rescue team, admin username, and time.
- * OOP CONCEPTS: Immutable projection composes scalar values instead of exposing JPA associations.
+ * OOP CONCEPTS: The record provides immutable encapsulation and copies only approved scalar values instead of
+ * exposing JPA associations.
  * INTERACTION: EmergencyAssignmentService maps persisted AssignmentHistory rows into this record.
  * WHY IT EXISTS: Admins and tests can audit assignment ownership changes.
  * বাংলা: assignment history-তে action, দল, admin ও সময় নিরাপদভাবে দেখায়।

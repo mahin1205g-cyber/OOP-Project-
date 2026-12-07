@@ -1,8 +1,9 @@
 /**
  * CLASS: EmergencyAssignmentService
  * PURPOSE: Performs admin-only assignment changes and delivers alerts to all active team members.
- * OOP CONCEPTS: Encapsulation centralizes rules; composition coordinates repositories and domain objects;
- * dependency injection supplies abstractions; transactional methods keep state/history atomic.
+ * OOP CONCEPTS: Encapsulation keeps assignment rules in this service; constructor-based dependency injection supplies
+ * repository and notification contracts; associations link each audit event to its report, team, and admin actor.
+ * OOP EXAMPLE: assign()/reassign() call EmergencyCase domain methods and persist AssignmentHistory in the transaction.
  * INTERACTION: AdminEmergencyController delegates assignment actions here; actor identity comes from SecurityContext.
  * WHY IT EXISTS: Only an admin may assign an active team with five to thirty members to an approved report.
  * বাংলা: শুধু admin-এর মাধ্যমে যাচাইকৃত team assignment এবং audit history পরিচালনা করে।

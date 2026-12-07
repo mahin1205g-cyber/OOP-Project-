@@ -1,8 +1,8 @@
 /**
  * CLASS: TeamJoinApplicationService
  * PURPOSE: Accepts public team applications and lets only the selected team leader decide them.
- * OOP CONCEPTS: Encapsulation owns team-scoped authorization and capacity; constructor injection composes repositories,
- * identity and account factory; transaction composition persists account, membership, status and audit together.
+ * OOP CONCEPTS: Encapsulation owns team-scoped authorization and capacity; constructor-based dependency injection supplies
+ * repositories, identity and account factory; a transaction coordinates account, membership, status and audit writes.
  * INTERACTION: PublicApplicationController submits; TeamLeaderController reviews; RescueTeam owns its ArrayList membership.
  * WHY IT EXISTS: A client-selected team ID must never grant team membership without that team leader's approval.
  * বাংলা: selected team-এর leader-ই join application approve/reject করতে পারে।

@@ -1,7 +1,9 @@
 /**
  * CLASS: Notification
  * PURPOSE: Persists an in-app message addressed to one SERMS account.
- * OOP CONCEPTS: Encapsulation protects read state; composition stores one notification with its recipient and event.
+ * OOP CONCEPTS: Encapsulation protects read state; a many-to-one association links the notification to its recipient,
+ * while enum and scalar fields store the event details.
+ * OOP EXAMPLE: markRead() changes readAt once; callers cannot directly set the private read timestamp.
  * INTERACTION: DatabaseNotificationService creates it and NotificationRepository scopes reads to the recipient.
  * WHY IT EXISTS: The system needs real persisted unread/read alerts instead of fake email or SMS messages.
  * বাংলা: নির্দিষ্ট account-এর জন্য in-app notification এবং read state সংরক্ষণ করে।

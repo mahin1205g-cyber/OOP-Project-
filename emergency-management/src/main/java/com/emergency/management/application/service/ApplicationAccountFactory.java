@@ -1,8 +1,8 @@
 /**
  * CLASS: ApplicationAccountFactory
  * PURPOSE: Validates account identity, hashes submitted passwords, and creates accounts with server-selected roles.
- * OOP CONCEPTS: Encapsulation centralizes account construction and uniqueness checks; constructor injection composes
- * UserRepository and PasswordEncoder abstractions; each new account receives a server-selected Role.
+ * OOP CONCEPTS: Encapsulation centralizes account construction and uniqueness checks; constructor-based dependency
+ * injection supplies UserRepository and PasswordEncoder abstractions; each new account receives a server-selected Role.
  * INTERACTION: Rescue-team application services create approved rescue accounts; AdminAccountService creates ADMIN
  * accounts through the initial setup or authenticated Admin Dashboard workflows.
  * WHY IT EXISTS: Account creation rules stay consistent, and raw passwords are never persisted.

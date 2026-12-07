@@ -1,6 +1,6 @@
 /**
  * RECORD: RegisterRescueTeamMemberRequest
- * PURPOSE: Validates real member account details that an administrator registers for a team.
+ * PURPOSE: Validates account details that an administrator uses to register a rescue member.
  * OOP CONCEPTS: Immutable DTO encapsulation and declarative validation protect the service boundary.
  * INTERACTION: RescueTeamManagementService creates a RESCUE_TEAM AppUser with BCrypt and links its membership.
  * WHY IT EXISTS: Team members need real secure accounts; public registration cannot assign the RESCUE_TEAM role.
